@@ -1,10 +1,14 @@
 package com.nhnacademy.member.service.impl;
 
 import com.nhnacademy.member.domain.Member;
+import com.nhnacademy.member.exception.EmailAlreadyExistsException;
+import com.nhnacademy.member.exception.MemberAlreadyExistsException;
 import com.nhnacademy.member.repository.MemberRepository;
+import com.nhnacademy.member.repository.impl.MemoryMemberRepository;
 import com.nhnacademy.member.service.MemberService;
 
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -14,14 +18,15 @@ import java.util.List;
 public class MemberServiceImpl implements MemberService {
     private final MemberRepository memberRepository;
 
+
     /**
      * MemberServiceImpl 생성자
      *
      * @param memberRepository 회원 저장소 구현체
      */
-    public MemberServiceImpl(MemberRepository memberRepository) {
+    public MemberServiceImpl(final MemberRepository memberRepository) {
         //TODO#3-1 외부에서 생성된 MemberRepository를 주입 받습니다.
-
+        this.memberRepository = memberRepository;
     }
 
     /**
@@ -32,7 +37,19 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public void createMember(Member member) {
         //TODO#3-2 구현
+        if (Objects.isNull(member)) {
+            throw new IllegalArgumentException();
+        }
 
+        if (memberRepository.existsById(member.getId())) {
+            throw new MemberAlreadyExistsException(member.getId());
+        }
+
+        if (memberRepository.existsByEmail(member.getEmail())) {
+            throw new EmailAlreadyExistsException(member.getEmail());
+        }
+
+        memberRepository.save(member);
     }
 
     /**

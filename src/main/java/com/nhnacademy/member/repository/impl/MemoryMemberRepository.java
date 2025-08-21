@@ -4,6 +4,7 @@ import com.nhnacademy.member.domain.Member;
 import com.nhnacademy.member.repository.MemberRepository;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 회원 정보를 메모리(HashMap)에 저장하고 관리하는 저장소 구현체입니다.
@@ -17,7 +18,7 @@ public class MemoryMemberRepository implements MemberRepository {
      * Value: Member 객체
      * TODO#2-1 memberMap 초기화 합니다.
      */
-    private final Map<String, Member> memberMap = null;
+    private final Map<String, Member> memberMap = new ConcurrentHashMap<>();
 
 
     /**
@@ -29,7 +30,7 @@ public class MemoryMemberRepository implements MemberRepository {
     @Override
     public Member save(Member member) {
         //TODO#2-2 구현
-        return null;
+        return memberMap.put(member.getId(), member);
     }
 
     /**
@@ -41,7 +42,7 @@ public class MemoryMemberRepository implements MemberRepository {
     @Override
     public Optional<Member> findById(String id) {
         //TODO#2-3 구현
-        return null;
+        return Optional.of(memberMap.get(id));
     }
 
     /**
@@ -51,9 +52,14 @@ public class MemoryMemberRepository implements MemberRepository {
      * @return 업데이트된 회원 정보
      */
     @Override
-    public Member update(Member member) {
+    public Optional<Member> update(Member member) {
         //TODO#2-4 구현
-        return null;
+        Member findMember = memberMap.get(member.getId());
+        if (Objects.nonNull(findMember)) {
+            findMember.updateMember(member);
+            return Optional.of(findMember);
+        }
+        return Optional.empty();
     }
 
     /**
@@ -64,7 +70,7 @@ public class MemoryMemberRepository implements MemberRepository {
     @Override
     public void deleteById(String id) {
         //TODO#2-5 구현
-
+        memberMap.remove(id);
     }
 
     /**
@@ -75,7 +81,11 @@ public class MemoryMemberRepository implements MemberRepository {
     @Override
     public List<Member> findAll() {
         //TODO#2-6 구현
-        return null;
+        Collection<Member> memberCollections = memberMap.values();
+        if (memberCollections.isEmpty()) {
+            return Collections.EMPTY_LIST;
+        }
+        return new ArrayList<>(memberCollections);
     }
 
     /**
@@ -87,6 +97,17 @@ public class MemoryMemberRepository implements MemberRepository {
     @Override
     public boolean existsByEmail(String email) {
         //TODO#2-7 구현
-        return true;
+        List<Member> findMembers = findAll();
+        for (Member m : findMembers) {
+            if (email.equals(m.getEmail())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean existsById(String id) {
+        return memberMap.containsKey(id);
     }
 }
